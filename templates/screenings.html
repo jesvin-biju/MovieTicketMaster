@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Upcoming Screenings - Movie Booking System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Upcoming Screenings</h1>
+        <p class="lead">View all upcoming movie screenings and book your tickets</p>
+    </div>
+</div>
+
+{% if screenings %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for screening in screenings %}
+    <div class="col">
+        <div class="card screening-card">
+            <div class="screening-movie-poster" style="background-image: url('{{ screening.movie.poster_url }}')"></div>
+            <div class="card-body">
+                <h5 class="card-title mb-1">{{ screening.movie.title }}</h5>
+                <p class="text-muted mb-3">{{ screening.movie.genre }} | {{ screening.movie.duration }} mins</p>
+                
+                <div class="mb-3">
+                    <span class="screening-date">{{ screening.screening_time.strftime('%Y-%m-%d') }}</span>
+                    <span class="screening-time">{{ screening.screening_time.strftime('%H:%M') }}</span>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-info text-dark mb-2 d-block">{{ screening.theater.name }}</span>
+                        <span class="fs-5">₹{{ "%.2f"|format(screening.price) }}</span>
+                    </div>
+                    <a href="{{ url_for('seat_selection', screening_id=screening.id) }}" class="btn btn-primary">
+                        <i class="fas fa-ticket-alt me-1"></i>Book Seats
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Alternative view - Table format -->
+<div class="card mt-5">
+    <div class="card-header">
+        <h3 class="mb-0">All Screenings (Table View)</h3>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Movie</th>
+                        <th>Theater</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for screening in screenings %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="screening-poster me-2" style="background-image: url('{{ screening.movie.poster_url }}')"></div>
+                                <div>
+                                    <a href="{{ url_for('movie_detail', movie_id=screening.movie.id) }}" class="text-decoration-none">{{ screening.movie.title }}</a>
+                                    <div class="small text-muted">{{ screening.movie.genre }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ screening.theater.name }}</td>
+                        <td>{{ screening.screening_time.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ screening.screening_time.strftime('%H:%M') }}</td>
+                        <td>₹{{ "%.2f"|format(screening.price) }}</td>
+                        <td>
+                            <a href="{{ url_for('seat_selection', screening_id=screening.id) }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-ticket-alt me-1"></i>Book
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="fas fa-info-circle me-2"></i>There are no upcoming screenings scheduled at the moment. Please check back later.
+</div>
+{% endif %}
+{% endblock %}

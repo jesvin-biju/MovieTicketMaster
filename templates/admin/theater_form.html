@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if theater %}Edit Theater{% else %}Add Theater{% endif %} - Movie Booking System
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a></li>
+                <li class="breadcrumb-item active">
+                    {% if theater %}Edit Theater{% else %}Add Theater{% endif %}
+                </li>
+            </ol>
+        </nav>
+        
+        <h1>{% if theater %}Edit Theater{% else %}Add New Theater{% endif %}</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Theater Name</label>
+                        {{ form.name(class="form-control", id="name") }}
+                        {% for error in form.name.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="rows" class="form-label">Number of Rows</label>
+                            {{ form.rows(class="form-control", id="rows", type="number") }}
+                            {% for error in form.rows.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="seats_per_row" class="form-label">Seats per Row</label>
+                            {{ form.seats_per_row(class="form-control", id="seats_per_row", type="number") }}
+                            {% for error in form.seats_per_row.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-text">
+                            Total seating capacity: 
+                            <span id="total-capacity">
+                                {% if theater %}{{ theater.rows * theater.seats_per_row }}{% else %}0{% endif %}
+                            </span> seats
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Theater Configuration Tips</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">Choose a distinctive name for the theater.</li>
+                    <li class="list-group-item">Configure rows and seats based on the actual theater layout.</li>
+                    <li class="list-group-item">Standard theaters typically have 10-20 rows.</li>
+                    <li class="list-group-item">Most theaters have 12-20 seats per row.</li>
+                    <li class="list-group-item">Consider accessibility and emergency exits when planning the layout.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Calculate total capacity when inputs change
+    document.addEventListener('DOMContentLoaded', function() {
+        const rowsInput = document.getElementById('rows');
+        const seatsPerRowInput = document.getElementById('seats_per_row');
+        const totalCapacityElement = document.getElementById('total-capacity');
+        
+        function updateCapacity() {
+            const rows = parseInt(rowsInput.value) || 0;
+            const seatsPerRow = parseInt(seatsPerRowInput.value) || 0;
+            totalCapacityElement.textContent = rows * seatsPerRow;
+        }
+        
+        rowsInput.addEventListener('input', updateCapacity);
+        seatsPerRowInput.addEventListener('input', updateCapacity);
+    });
+</script>
+{% endblock %}

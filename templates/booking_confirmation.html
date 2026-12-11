@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Confirmation - Movie Booking System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col text-center">
+        <i class="fas fa-check-circle text-success fa-5x mb-3"></i>
+        <h1>Booking Confirmed!</h1>
+        <p class="lead">Your booking has been successfully confirmed</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="booking-ticket">
+            <div class="row">
+                <div class="col-md-4">
+                    <img src="{{ booking.screening.movie.poster_url }}" alt="{{ booking.screening.movie.title }}" class="img-fluid rounded">
+                </div>
+                <div class="col-md-8">
+                    <h2>{{ booking.screening.movie.title }}</h2>
+                    <div class="mb-3">
+                        <div><strong>Date & Time:</strong> {{ booking.screening.screening_time.strftime('%B %d, %Y at %I:%M %p') }}</div>
+                        <div><strong>Theater:</strong> {{ booking.screening.theater.name }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Seats:</strong>
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                            {% for seat in booking.seats %}
+                                <div class="badge bg-success">{{ seat.row|string|upper }}{{ seat.seat_number }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div><strong>Booking ID:</strong> {{ booking.id }}</div>
+                        <div><strong>Booking Date:</strong> {{ booking.booking_time.strftime('%B %d, %Y') }}</div>
+                        <div><strong>Total Paid:</strong> ₹{{ booking.total_price }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('booking_history') }}" class="btn btn-primary">View All Bookings</a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Book Another Movie</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

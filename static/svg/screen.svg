@@ -1,0 +1,10 @@
+<svg width="400" height="50" xmlns="http://www.w3.org/2000/svg">
+  <!-- Screen base -->
+  <rect x="20" y="35" width="360" height="15" rx="2" ry="2" fill="#333" />
+  
+  <!-- Screen curve -->
+  <path d="M20,35 C20,10 380,10 380,35" fill="#0dcaf0" />
+  
+  <!-- Screen text -->
+  <text x="200" y="25" font-family="Arial" font-size="14" fill="#000" text-anchor="middle" dominant-baseline="middle">SCREEN</text>
+</svg>

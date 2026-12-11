@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - Movie Booking System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a></li>
+                <li class="breadcrumb-item active">Reports</li>
+            </ol>
+        </nav>
+        
+        <h1>Reports & Analytics</h1>
+        <p class="lead">View statistics and performance metrics</p>
+    </div>
+</div>
+
+<!-- Revenue by Movie Section -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="mb-0">Revenue by Movie</h3>
+    </div>
+    <div class="card-body">
+        {% if movie_revenue %}
+            <div class="row">
+                <div class="col-md-8">
+                    <canvas id="revenueChart" data-revenue="{{ movie_revenue|tojson }}"></canvas>
+                </div>
+                <div class="col-md-4">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Movie</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for movie in movie_revenue %}
+                                    <tr>
+                                        <td>{{ movie.title }}</td>
+                                        <td>₹{{ "%.2f"|format(movie.revenue) }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No revenue data available yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+
+
+<!-- Popular Movies Section -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="mb-0">Most Popular Movies</h3>
+    </div>
+    <div class="card-body">
+        {% if popular_movies %}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Movie</th>
+                                    <th>Bookings</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for movie in popular_movies %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ movie.title }}</td>
+                                        <td>{{ movie.booking_count }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="alert alert-success">
+                        <h5>Top Movie</h5>
+                        <p>
+                            {% if popular_movies and popular_movies|length > 0 %}
+                                <strong>{{ popular_movies[0].title }}</strong> is your best-performing movie with 
+                                <strong>{{ popular_movies[0].booking_count }}</strong> bookings.
+                            {% else %}
+                                No booking data available yet to determine top movie.
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="card bg-dark">
+                        <div class="card-body">
+                            <h5 class="text-center">Quick Actions</h5>
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('movie_form') }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-plus me-1"></i>Add New Movie
+                                </a>
+                                <a href="{{ url_for('screening_form') }}" class="btn btn-outline-success">
+                                    <i class="fas fa-calendar-plus me-1"></i>Schedule Screening
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No popularity data available yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/movieManagement.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Movie Booking System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Admin Dashboard</h1>
+        <p class="lead">Manage movies, theaters, and screenings</p>
+    </div>
+</div>
+
+<!-- Overview Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <div class="card-body">
+                <h5 class="card-title">Movies</h5>
+                <h2 class="card-text">{{ total_movies }}</h2>
+                <p class="card-text text-muted">Total movies</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <div class="card-body">
+                <h5 class="card-title">Bookings</h5>
+                <h2 class="card-text">{{ total_bookings }}</h2>
+                <p class="card-text text-muted">Total bookings</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <div class="card-body">
+                <h5 class="card-title">Customers</h5>
+                <h2 class="card-text">{{ total_users }}</h2>
+                <p class="card-text text-muted">Unique customers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <div class="card-body">
+                <h5 class="card-title">Revenue</h5>
+                <h2 class="card-text">₹{{ revenue }}</h2>
+                <p class="card-text text-muted">Total sales</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Movies Section -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Movies</h3>
+        <a href="{{ url_for('movie_form') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add Movie
+        </a>
+    </div>
+    <div class="card-body">
+        {% if movies %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Genre</th>
+                            <th>Duration</th>
+                            <th>Release Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movie in movies %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('movie_detail', movie_id=movie.id) }}" class="text-decoration-none">
+                                        {{ movie.title }}
+                                    </a>
+                                </td>
+                                <td>{{ movie.genre }}</td>
+                                <td>{{ movie.duration }} min</td>
+                                <td>{{ movie.release_date.strftime('%m/%d/%Y') }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('movie_form', movie_id=movie.id) }}" class="btn btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form action="{{ url_for('delete_movie', movie_id=movie.id) }}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger delete-btn">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No movies have been added yet. Add your first movie with the button above.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Theaters Section -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Theaters</h3>
+        <a href="{{ url_for('theater_form') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add Theater
+        </a>
+    </div>
+    <div class="card-body">
+        {% if theaters %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Seating Capacity</th>
+                            <th>Layout</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for theater in theaters %}
+                            <tr>
+                                <td>{{ theater.name }}</td>
+                                <td>{{ theater.rows * theater.seats_per_row }} seats</td>
+                                <td>{{ theater.rows }} rows × {{ theater.seats_per_row }} seats</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('theater_form', theater_id=theater.id) }}" class="btn btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form action="{{ url_for('delete_theater', theater_id=theater.id) }}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger delete-btn">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No theaters have been added yet. Add your first theater with the button above.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Screenings Section -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Screenings</h3>
+        <a href="{{ url_for('screening_form') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add Screening
+        </a>
+    </div>
+    <div class="card-body">
+        {% if screenings %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Movie</th>
+                            <th>Theater</th>
+                            <th>Date & Time</th>
+                            <th>Ticket Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for screening in screenings %}
+                            <tr>
+                                <td>{{ screening.movie.title }}</td>
+                                <td>{{ screening.theater.name }}</td>
+                                <td>{{ screening.screening_time.strftime('%m/%d/%Y %I:%M %p') }}</td>
+                                <td>₹{{ screening.price }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('screening_form', screening_id=screening.id) }}" class="btn btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form action="{{ url_for('delete_screening', screening_id=screening.id) }}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger delete-btn">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No screenings have been added yet. Add your first screening with the button above.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/movieManagement.js') }}"></script>
+{% endblock %}

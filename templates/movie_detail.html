@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - Movie Booking System{% endblock %}
+
+{% block content %}
+<div class="movie-detail-banner" style="background-image: url('{{ movie.poster_url }}')">
+    <div class="movie-detail-overlay">
+        <h1>{{ movie.title }}</h1>
+        <div class="badge bg-primary me-2">{{ movie.genre }}</div>
+        <div class="badge bg-secondary">{{ movie.duration }} min</div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>About the movie</h3>
+            </div>
+            <div class="card-body">
+                <p>{{ movie.description }}</p>
+                <p><strong>Release Date:</strong> {{ movie.release_date.strftime('%B %d, %Y') }}</p>
+                <p><strong>Duration:</strong> {{ movie.duration }} minutes</p>
+                <p><strong>Genre:</strong> {{ movie.genre }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h3>Screenings</h3>
+            </div>
+            <div class="card-body">
+                {% if screenings %}
+                    <div class="list-group">
+                    {% for screening in screenings %}
+                        <a href="{{ url_for('seat_selection', screening_id=screening.id) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">{{ screening.screening_time.strftime('%I:%M %p') }}</h5>
+                                <small>{{ screening.theater.name }}</small>
+                            </div>
+                            <p class="mb-1">{{ screening.screening_time.strftime('%B %d, %Y') }}</p>
+                            <small>₹{{ screening.price }}</small>
+                        </a>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        No screenings available for this movie at the moment.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

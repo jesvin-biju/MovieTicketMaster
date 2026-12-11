@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if movie %}Edit Movie{% else %}Add Movie{% endif %} - Movie Booking System
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a></li>
+                <li class="breadcrumb-item active">
+                    {% if movie %}Edit Movie{% else %}Add Movie{% endif %}
+                </li>
+            </ol>
+        </nav>
+        
+        <h1>{% if movie %}Edit Movie{% else %}Add New Movie{% endif %}</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Movie Title</label>
+                        {{ form.title(class="form-control", id="title") }}
+                        {% for error in form.title.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        {{ form.description(class="form-control", id="description", rows="5") }}
+                        {% for error in form.description.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="duration" class="form-label">Duration (minutes)</label>
+                            {{ form.duration(class="form-control", id="duration", type="number") }}
+                            {% for error in form.duration.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="release_date" class="form-label">Release Date</label>
+                            {{ form.release_date(class="form-control", id="release_date", type="date") }}
+                            {% for error in form.release_date.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="genre" class="form-label">Genre</label>
+                        {{ form.genre(class="form-control", id="genre") }}
+                        {% for error in form.genre.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="poster_url" class="form-label">Poster URL</label>
+                        {{ form.poster_url(class="form-control", id="poster_url") }}
+                        <div class="form-text">Enter a URL for the movie poster image</div>
+                        {% for error in form.poster_url.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                        <div id="poster-preview"></div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Tips for Adding Movies</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">Write a compelling description that highlights the key aspects of the movie.</li>
+                    <li class="list-group-item">Make sure to include the correct duration in minutes.</li>
+                    <li class="list-group-item">Choose a high-quality poster image URL.</li>
+                    <li class="list-group-item">Double-check the release date to ensure accuracy.</li>
+                    <li class="list-group-item">For poster URLs, you can use image hosting services or direct links to images.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/movieManagement.js') }}"></script>
+{% endblock %}

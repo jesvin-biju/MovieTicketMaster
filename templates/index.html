@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Movies - Movie Booking System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Now Showing</h1>
+        <p class="lead">Book your tickets for the latest movies</p>
+    </div>
+</div>
+
+{% if movies %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for movie in movies %}
+    <div class="col">
+        <div class="card h-100 movie-card">
+            <div class="movie-poster" style="background-image: url('{{ movie.poster_url }}')"></div>
+            <div class="card-img-overlay">
+                <h5 class="card-title text-white">{{ movie.title }}</h5>
+                <p class="card-text text-white-50">{{ movie.genre }}</p>
+                <a href="{{ url_for('movie_detail', movie_id=movie.id) }}" class="btn btn-primary">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="fas fa-info-circle me-2"></i>There are no movies available at the moment. Please check back later.
+</div>
+{% endif %}
+
+<!-- Upcoming Screenings Section -->
+<div class="row mt-5 mb-3">
+    <div class="col d-flex justify-content-between align-items-center">
+        <h2>Upcoming Screenings</h2>
+        <a href="{{ url_for('all_screenings') }}" class="btn btn-outline-primary">
+            View All Screenings <i class="fas fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+</div>
+
+{% if upcoming_screenings %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Movie</th>
+                        <th>Theater</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for screening in upcoming_screenings %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="screening-poster me-2" style="background-image: url('{{ screening.movie.poster_url }}')"></div>
+                                <a href="{{ url_for('movie_detail', movie_id=screening.movie.id) }}">{{ screening.movie.title }}</a>
+                            </div>
+                        </td>
+                        <td>{{ screening.theater.name }}</td>
+                        <td>{{ screening.screening_time.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ screening.screening_time.strftime('%H:%M') }}</td>
+                        <td>₹{{ "%.2f"|format(screening.price) }}</td>
+                        <td>
+                            <a href="{{ url_for('seat_selection', screening_id=screening.id) }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-ticket-alt me-1"></i>Book
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="fas fa-info-circle me-2"></i>There are no upcoming screenings scheduled at the moment. Please check back later.
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block styles %}
+{{ super() }}
+<style>
+    .screening-poster {
+        width: 30px;
+        height: 45px;
+        background-size: cover;
+        background-position: center;
+        border-radius: 3px;
+    }
+</style>
+{% endblock %}
